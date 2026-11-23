@@ -95,6 +95,19 @@ proxy-groups:
     include-all: true
     exclude-type: direct
 
+  - name: 🧲 海外AI
+    type: select
+    proxies:
+      [
+        🎯 节点选择,
+        🇺🇸 美国,
+        🇯🇵 日本,
+        🇸🇬 新加坡,
+        🏝️ 台湾,
+        🇭🇰 香港,
+        🌐 全部节点,
+        🚗 直连,
+      ]
   - name: 🔍 Google
     type: select
     proxies:
@@ -292,6 +305,59 @@ rule-providers:
     interval: 86400
 
 rules:
+  # 从用户提供的 clash.yaml 引入；优先于 Google 等通用规则匹配。
+  - DOMAIN,browser-intake-datadoghq.com,🧲 海外AI
+  - DOMAIN,chat.openai.com.cdn.cloudflare.net,🧲 海外AI
+  - DOMAIN,openai-api.arkoselabs.com,🧲 海外AI
+  - DOMAIN,openaicom-api-bdcpf8c6d2e9atf6.z01.azurefd.net,🧲 海外AI
+  - DOMAIN,openaicomproductionae4b.blob.core.windows.net,🧲 海外AI
+  - DOMAIN,production-openaicom-storage.azureedge.net,🧲 海外AI
+  - DOMAIN,ai.google.dev,🧲 海外AI
+  - DOMAIN,alkalicore-pa.clients6.google.com,🧲 海外AI
+  - DOMAIN,alkalimakersuite-pa.clients6.google.com,🧲 海外AI
+  - DOMAIN,webchannel-alkalimakersuite-pa.clients6.google.com,🧲 海外AI
+  - DOMAIN,geller-pa.googleapis.com,🧲 海外AI
+  - DOMAIN-SUFFIX,generativelanguage.googleapis.com,🧲 海外AI
+  - DOMAIN-SUFFIX,proactivebackend-pa.googleapis.com,🧲 海外AI
+  - DOMAIN-SUFFIX,robinfrontend-pa.googleapis.com,🧲 海外AI
+  - DOMAIN-SUFFIX,generativeai.google,🧲 海外AI
+  - DOMAIN-SUFFIX,makersuite.google.com,🧲 海外AI
+  - DOMAIN-SUFFIX,aistudio.google.com,🧲 海外AI
+  - DOMAIN-SUFFIX,bard.google.com,🧲 海外AI
+  - DOMAIN-SUFFIX,gemini.google,🧲 海外AI
+  - DOMAIN-SUFFIX,gemini.google.com,🧲 海外AI
+  - DOMAIN-SUFFIX,ai.com,🧲 海外AI
+  - DOMAIN-SUFFIX,algolia.net,🧲 海外AI
+  - DOMAIN-SUFFIX,api.statsig.com,🧲 海外AI
+  - DOMAIN-SUFFIX,auth0.com,🧲 海外AI
+  - DOMAIN-SUFFIX,chatgpt.com,🧲 海外AI
+  - DOMAIN-SUFFIX,chatgpt.livekit.cloud,🧲 海外AI
+  - DOMAIN-SUFFIX,client-api.arkoselabs.com,🧲 海外AI
+  - DOMAIN-SUFFIX,events.statsigapi.net,🧲 海外AI
+  - DOMAIN-SUFFIX,featuregates.org,🧲 海外AI
+  - DOMAIN-SUFFIX,host.livekit.cloud,🧲 海外AI
+  - DOMAIN-SUFFIX,identrust.com,🧲 海外AI
+  - DOMAIN-SUFFIX,intercom.io,🧲 海外AI
+  - DOMAIN-SUFFIX,intercomcdn.com,🧲 海外AI
+  - DOMAIN-SUFFIX,launchdarkly.com,🧲 海外AI
+  - DOMAIN-SUFFIX,oaistatic.com,🧲 海外AI
+  - DOMAIN-SUFFIX,oaiusercontent.com,🧲 海外AI
+  - DOMAIN-SUFFIX,observeit.net,🧲 海外AI
+  - DOMAIN-SUFFIX,segment.io,🧲 海外AI
+  - DOMAIN-SUFFIX,sentry.io,🧲 海外AI
+  - DOMAIN-SUFFIX,turn.livekit.cloud,🧲 海外AI
+  - DOMAIN-SUFFIX,openrouter.ai,🧲 海外AI
+  - DOMAIN-SUFFIX,anthropic.com,🧲 海外AI
+  - DOMAIN-SUFFIX,claude.ai,🧲 海外AI
+  - DOMAIN-SUFFIX,claude.com,🧲 海外AI
+  - DOMAIN-SUFFIX,claudeusercontent.com,🧲 海外AI
+  - DOMAIN-SUFFIX,claudemcpclient.com,🧲 海外AI
+  - DOMAIN-SUFFIX,cursor-cdn.com,🧲 海外AI
+  - DOMAIN-SUFFIX,cursor.com,🧲 海外AI
+  - DOMAIN-SUFFIX,cursor.sh,🧲 海外AI
+  - DOMAIN-SUFFIX,cursorapi.com,🧲 海外AI
+  - DOMAIN-KEYWORD,openai,🧲 海外AI
+  - DOMAIN-KEYWORD,claude,🧲 海外AI
   - DOMAIN-SUFFIX,google.com,🔍 Google
   - DOMAIN-SUFFIX,googleapis.com,🔍 Google
   - DOMAIN-SUFFIX,gstatic.com,🔍 Google
