@@ -1,0 +1,377 @@
+#clash
+# iOS/ClashMi 精简版：MRS 规则集 + 简化 DNS + 去掉 GEOIP/进程规则，
+# 用于规避 iOS VPN 扩展 50MB 内存上限（ClashMi issue #291/#416）。
+
+# proxy-providers:
+#   provider1:
+#     type: http
+#     path: ./provider1.yaml
+#     url: "https://xxxx.com"
+#     interval: 1800
+#     health-check:
+#       enable: true
+#       url: http://www.gstatic.com/generate_204
+#       interval: 300
+
+proxies:
+  - name: "🚗 直连"
+    type: direct
+    udp: true
+
+mixed-port: 7890
+allow-lan: false
+mode: rule
+log-level: warning
+external-controller: 127.0.0.1:9090
+unified-delay: false
+tcp-concurrent: true
+
+dns:
+  enable: true
+  ipv6: false
+  use-hosts: true
+  use-system-hosts: true
+  enhanced-mode: fake-ip
+  fake-ip-filter: 
+    - "*.market.xiaomi.com"
+    - "*.n.n.srv.nintendo.net"
+    - "+.stun.playstation.net"
+    - xbox.*.*.microsoft.com
+    - "*.msftncsi.com"
+    - "*.msftconnecttest.com"
+    - WORKGROUP
+    - "*.lan"
+    - stun.*.*.*
+    - stun.*.*
+    - time.windows.com
+    - time.nist.gov
+    - time.apple.com
+    - time.asia.apple.com
+    - "*.ntp.org.cn"
+    - "*.openwrt.pool.ntp.org"
+    - time1.cloud.tencent.com
+    - time.ustc.edu.cn
+    - pool.ntp.org
+    - ntp.ubuntu.com
+    - "*.*.xboxlive.com"
+    - speedtest.cros.wr.pvp.net
+    - stun.services.mozilla1.com
+    - ntp.nasa.gov
+    - captive.apple.com
+  nameserver:
+    - https://120.53.53.53/dns-query
+    - https://223.5.5.5/dns-query
+  proxy-server-nameserver:
+    - https://120.53.53.53/dns-query
+    - https://223.5.5.5/dns-query
+
+proxy-groups:
+  - name: 🎯 节点选择
+    type: select
+    proxies:
+      [
+        📶 自动选择,
+        🌐 全部节点,
+        🇭🇰 香港,
+        🏝️ 台湾,
+        🇯🇵 日本,
+        🇸🇬 新加坡,
+        🇺🇸 美国,
+        ❓ 其它地区,
+        🚗 直连,
+      ]
+
+  - name: 🌐 全部节点
+    type: select
+    include-all: true
+    exclude-type: direct
+
+  - name: 🧲 海外AI
+    type: select
+    proxies:
+      [
+        🇺🇸 美国,
+        🇯🇵 日本,
+        🇸🇬 新加坡,
+        🏝️ 台湾,
+        🇭🇰 香港,
+        🎯 节点选择,
+        🌐 全部节点,
+        🚗 直连,
+      ]
+  - name: 🔍 Google
+    type: select
+    proxies:
+      [
+        🎯 节点选择,
+        🚗 直连,
+      ]
+
+  - name: 📲 Telegram
+    type: select
+    proxies:
+      [
+        🎯 节点选择,
+        🚗 直连,
+      ]
+
+  - name: 🍎 Apple
+    type: select
+    proxies:
+      [
+        🚗 直连,
+        🎯 节点选择,
+      ]
+  - name: 🛜 iCloud
+    type: select
+    proxies:
+      [
+        🚗 直连,
+        🎯 节点选择,
+      ]
+
+  - name: 🚫 屏蔽访问
+    type: select
+    proxies:
+      [
+        REJECT,
+        🚗 直连,
+        🎯 节点选择,
+      ]
+  - name: 🇨🇳 国内
+    type: select
+    proxies:
+      [
+        🚗 直连,
+        🎯 节点选择,
+      ]
+  - name: 🎯 兜底路由
+    type: select
+    proxies:
+      [
+        🎯 节点选择,
+        🚗 直连
+      ]
+
+  #分隔,下面是地区分组
+
+  - name: 📶 自动选择
+    type: url-test
+    include-all: true
+    exclude-type: direct
+    tolerance: 10
+
+  - name: 🇭🇰 香港
+    type: url-test
+    include-all: true
+    exclude-type: direct
+    filter: "(?i)港|hk|hongkong|hong kong"
+    tolerance: 10
+
+  - name: 🏝️ 台湾
+    type: url-test
+    include-all: true
+    exclude-type: direct
+    filter: "(?i)台|tw|taiwan"
+    tolerance: 10
+
+  - name: 🇯🇵 日本
+    type: url-test
+    include-all: true
+    exclude-type: direct
+    filter: "(?i)^(?!.*(?:尼日利亚|nigeria)).*(?:日|jp|japan)"
+    tolerance: 10
+
+  - name: 🇺🇸 美国
+    type: url-test
+    include-all: true
+    exclude-type: direct
+    filter: "(?i)美|us|unitedstates|united states"
+    tolerance: 10
+
+  - name: 🇸🇬 新加坡
+    type: url-test
+    include-all: true
+    exclude-type: direct
+    filter: "(?i)(新|sg|singapore)"
+    tolerance: 10
+
+  - name: ❓ 其它地区
+    type: url-test
+    include-all: true
+    exclude-type: direct
+    filter: "(?i)^(?!.*(?:🇭🇰|🇯🇵|🇺🇸|🇸🇬|🇨🇳|港|hk|hongkong|台|tw|taiwan|日|jp|japan|新|sg|singapore|美|us|unitedstates)).*"
+    tolerance: 10
+
+rule-providers:
+  # MRS：同样规则解析后内存远小于 txt/yaml，iOS 上更不容易被系统杀掉。
+  reject:
+    type: http
+    behavior: domain
+    format: mrs
+    url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/category-ads-all.mrs"
+    path: ./ruleset/reject.mrs
+    interval: 86400
+
+  icloud:
+    type: http
+    behavior: domain
+    format: mrs
+    url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/icloud.mrs"
+    path: ./ruleset/icloud.mrs
+    interval: 86400
+
+  apple:
+    type: http
+    behavior: domain
+    format: mrs
+    url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/apple.mrs"
+    path: ./ruleset/apple.mrs
+    interval: 86400
+
+  google:
+    type: http
+    behavior: domain
+    format: mrs
+    url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/google.mrs"
+    path: ./ruleset/google.mrs
+    interval: 86400
+
+  proxy:
+    type: http
+    behavior: domain
+    format: mrs
+    url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/geolocation-!cn.mrs"
+    path: ./ruleset/proxy.mrs
+    interval: 86400
+
+  direct:
+    type: http
+    behavior: domain
+    format: mrs
+    url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/cn.mrs"
+    path: ./ruleset/direct.mrs
+    interval: 86400
+
+  private:
+    type: http
+    behavior: domain
+    format: mrs
+    url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/private.mrs"
+    path: ./ruleset/private.mrs
+    interval: 86400
+
+  gfw:
+    type: http
+    behavior: domain
+    format: mrs
+    url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/gfw.mrs"
+    path: ./ruleset/gfw.mrs
+    interval: 86400
+
+  tld-not-cn:
+    type: http
+    behavior: domain
+    url: "https://raw.githubusercontent.com/Loyalsoldier/clash-rules/release/tld-not-cn.txt"
+    path: ./ruleset/tld-not-cn.yaml
+    interval: 86400
+
+  telegramcidr:
+    type: http
+    behavior: ipcidr
+    format: mrs
+    url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geoip/telegram.mrs"
+    path: ./ruleset/telegramcidr.mrs
+    interval: 86400
+
+  cncidr:
+    type: http
+    behavior: ipcidr
+    format: mrs
+    url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geoip/cn.mrs"
+    path: ./ruleset/cncidr.mrs
+    interval: 86400
+
+  lancidr:
+    type: http
+    behavior: ipcidr
+    format: mrs
+    url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geoip/private.mrs"
+    path: ./ruleset/lancidr.mrs
+    interval: 86400
+
+rules:
+  # 从用户提供的 clash.yaml 引入；优先于 Google 等通用规则匹配。
+  - DOMAIN,browser-intake-datadoghq.com,🧲 海外AI
+  - DOMAIN,chat.openai.com.cdn.cloudflare.net,🧲 海外AI
+  - DOMAIN,openai-api.arkoselabs.com,🧲 海外AI
+  - DOMAIN,openaicom-api-bdcpf8c6d2e9atf6.z01.azurefd.net,🧲 海外AI
+  - DOMAIN,openaicomproductionae4b.blob.core.windows.net,🧲 海外AI
+  - DOMAIN,production-openaicom-storage.azureedge.net,🧲 海外AI
+  - DOMAIN,ai.google.dev,🧲 海外AI
+  - DOMAIN,alkalicore-pa.clients6.google.com,🧲 海外AI
+  - DOMAIN,alkalimakersuite-pa.clients6.google.com,🧲 海外AI
+  - DOMAIN,webchannel-alkalimakersuite-pa.clients6.google.com,🧲 海外AI
+  - DOMAIN,geller-pa.googleapis.com,🧲 海外AI
+  - DOMAIN-SUFFIX,generativelanguage.googleapis.com,🧲 海外AI
+  - DOMAIN-SUFFIX,proactivebackend-pa.googleapis.com,🧲 海外AI
+  - DOMAIN-SUFFIX,robinfrontend-pa.googleapis.com,🧲 海外AI
+  - DOMAIN-SUFFIX,generativeai.google,🧲 海外AI
+  - DOMAIN-SUFFIX,makersuite.google.com,🧲 海外AI
+  - DOMAIN-SUFFIX,aistudio.google.com,🧲 海外AI
+  - DOMAIN-SUFFIX,bard.google.com,🧲 海外AI
+  - DOMAIN-SUFFIX,gemini.google,🧲 海外AI
+  - DOMAIN-SUFFIX,gemini.google.com,🧲 海外AI
+  - DOMAIN-SUFFIX,ai.com,🧲 海外AI
+  - DOMAIN-SUFFIX,algolia.net,🧲 海外AI
+  - DOMAIN-SUFFIX,api.statsig.com,🧲 海外AI
+  - DOMAIN-SUFFIX,auth0.com,🧲 海外AI
+  - DOMAIN-SUFFIX,chatgpt.com,🧲 海外AI
+  - DOMAIN-SUFFIX,chatgpt.livekit.cloud,🧲 海外AI
+  - DOMAIN-SUFFIX,client-api.arkoselabs.com,🧲 海外AI
+  - DOMAIN-SUFFIX,events.statsigapi.net,🧲 海外AI
+  - DOMAIN-SUFFIX,featuregates.org,🧲 海外AI
+  - DOMAIN-SUFFIX,host.livekit.cloud,🧲 海外AI
+  - DOMAIN-SUFFIX,identrust.com,🧲 海外AI
+  - DOMAIN-SUFFIX,intercom.io,🧲 海外AI
+  - DOMAIN-SUFFIX,intercomcdn.com,🧲 海外AI
+  - DOMAIN-SUFFIX,launchdarkly.com,🧲 海外AI
+  - DOMAIN-SUFFIX,oaistatic.com,🧲 海外AI
+  - DOMAIN-SUFFIX,oaiusercontent.com,🧲 海外AI
+  - DOMAIN-SUFFIX,observeit.net,🧲 海外AI
+  - DOMAIN-SUFFIX,segment.io,🧲 海外AI
+  - DOMAIN-SUFFIX,sentry.io,🧲 海外AI
+  - DOMAIN-SUFFIX,turn.livekit.cloud,🧲 海外AI
+  - DOMAIN-SUFFIX,openrouter.ai,🧲 海外AI
+  - DOMAIN-SUFFIX,anthropic.com,🧲 海外AI
+  - DOMAIN-SUFFIX,claude.ai,🧲 海外AI
+  - DOMAIN-SUFFIX,claude.com,🧲 海外AI
+  - DOMAIN-SUFFIX,claudeusercontent.com,🧲 海外AI
+  - DOMAIN-SUFFIX,claudemcpclient.com,🧲 海外AI
+  - DOMAIN-SUFFIX,cursor-cdn.com,🧲 海外AI
+  - DOMAIN-SUFFIX,cursor.com,🧲 海外AI
+  - DOMAIN-SUFFIX,cursor.sh,🧲 海外AI
+  - DOMAIN-SUFFIX,cursorapi.com,🧲 海外AI
+  - DOMAIN-KEYWORD,openai,🧲 海外AI
+  - DOMAIN-KEYWORD,claude,🧲 海外AI
+  - DOMAIN-SUFFIX,google.com,🔍 Google
+  - DOMAIN-SUFFIX,googleapis.com,🔍 Google
+  - DOMAIN-SUFFIX,gstatic.com,🔍 Google
+  - DOMAIN-SUFFIX,cycani.org,🚗 直连
+  - DOMAIN-SUFFIX,playstove.com,🎯 节点选择
+  - IP-CIDR,8.8.8.8/32,🎯 节点选择,no-resolve
+  - IP-CIDR,8.8.4.4/32,🎯 节点选择,no-resolve
+  - IP-CIDR,1.1.1.1/32,🎯 节点选择,no-resolve
+  - RULE-SET,lancidr,DIRECT
+  - RULE-SET,private,DIRECT
+  - RULE-SET,icloud,🛜 iCloud
+  - RULE-SET,apple,🍎 Apple
+  - RULE-SET,google,🔍 Google
+  - RULE-SET,telegramcidr,📲 Telegram
+  - RULE-SET,tld-not-cn,🎯 节点选择
+  - RULE-SET,gfw,🎯 节点选择
+  - RULE-SET,proxy,🎯 节点选择
+  - RULE-SET,direct,🇨🇳 国内
+  - RULE-SET,cncidr,🇨🇳 国内
+  - RULE-SET,reject,🚫 屏蔽访问
+  - MATCH,🎯 兜底路由
