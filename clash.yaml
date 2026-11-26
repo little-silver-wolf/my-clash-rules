@@ -99,12 +99,12 @@ proxy-groups:
     type: select
     proxies:
       [
+        🎯 节点选择,
         🇺🇸 美国,
         🇯🇵 日本,
         🇸🇬 新加坡,
         🏝️ 台湾,
         🇭🇰 香港,
-        🎯 节点选择,
         🌐 全部节点,
         🚗 直连,
       ]
@@ -168,6 +168,7 @@ proxy-groups:
     type: url-test
     include-all: true
     exclude-type: direct
+    filter: "(?i)^(?!.*(?:港|hk|hongkong|hong kong)).*"
     tolerance: 10
 
   - name: 🇭🇰 香港
