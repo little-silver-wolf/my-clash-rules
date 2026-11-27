@@ -70,7 +70,10 @@ proxy-groups:
     type: select
     proxies:
       [
-        📶 自动选择,
+        💰 低倍率 PRIME,
+        💎 3倍 PRIME,
+        💰 低倍率 ALL,
+        🤖 AUTOPILOT,
         🌐 全部节点,
         🇭🇰 香港,
         🏝️ 台湾,
@@ -155,11 +158,34 @@ proxy-groups:
 
   #分隔,下面是地区分组
 
-  - name: 📶 自动选择
+  - name: 💰 低倍率 PRIME
     type: url-test
     include-all: true
     exclude-type: direct
-    filter: "(?i)^(?!.*(?:港|hk|hongkong|hong kong)).*"
+    # 精选：仅美/日/韩/台/新/德；排除倍率 > 1.0，允许无标记、[0.x]、[1.0]。
+    filter: '(?i)^(?!.*\[\s*(?:[2-9](?:\.\d+)?|\d{2,}(?:\.\d+)?|1\.0*[1-9]\d*)\s*\]).*(?:美国|日本|韩国|台湾|新加坡|德国|🇺🇸|🇯🇵|🇰🇷|🇹🇼|🇸🇬|🇩🇪).*'
+    tolerance: 10
+
+  - name: 💎 3倍 PRIME
+    type: url-test
+    include-all: true
+    exclude-type: direct
+    # 精选：仅美/日/韩/台/新/德，包含 ≤3.0 及无标记的节点。
+    filter: '(?i)^(?!.*\[\s*(?:[4-9](?:\.\d+)?|\d{2,}(?:\.\d+)?|3\.[0-9]*[1-9][0-9]*)\s*\]).*(?:美国|日本|韩国|台湾|新加坡|德国|🇺🇸|🇯🇵|🇰🇷|🇹🇼|🇸🇬|🇩🇪).*'
+    tolerance: 10
+
+  - name: 💰 低倍率 ALL
+    type: url-test
+    include-all: true
+    exclude-type: direct
+    # 全部地区（含香港）的低倍率节点：排除倍率 > 1.0，允许无标记、[0.x]、[1.0]。
+    filter: '(?i)^(?!.*\[\s*(?:[2-9](?:\.\d+)?|\d{2,}(?:\.\d+)?|1\.0*[1-9]\d*)\s*\]).*'
+    tolerance: 10
+
+  - name: 🤖 AUTOPILOT
+    type: url-test
+    include-all: true
+    exclude-type: direct
     tolerance: 10
 
   - name: 🇭🇰 香港
